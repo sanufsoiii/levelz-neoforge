@@ -147,7 +147,7 @@ public class EventInit {
             } else {
                 PacketHelper.updatePlayerSkills(newPlayer, oldPlayer);
 
-                if (ConfigInit.CONFIG.resetCurrentXp) {
+                if (ConfigInit.CONFIG.resetCurrentXp && ConfigInit.CONFIG.useIndependentExp) {
                     float lostProgress = newLevelManager.getLevelProgress() * Mth.clamp(ConfigInit.CONFIG.currentXpLossPercentage, 0.0F, 100.0F) / 100.0F;
                     int lostExperience = (int) (lostProgress * newLevelManager.getNextLevelExperience());
                     newLevelManager.setLevelProgress(newLevelManager.getLevelProgress() - lostProgress);

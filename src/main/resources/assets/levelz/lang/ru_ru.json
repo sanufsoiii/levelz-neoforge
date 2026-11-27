@@ -9,5 +9,7 @@
   "levelz.port.assets.recheck": "Проверить снова",
   "levelz.port.assets.continue": "Продолжить без ассетов",
   "levelz.port.assets.dont_show": "Больше не показывать",
-  "levelz.port.assets.not_found": "Файл не найден в resourcepacks"
+  "levelz.port.assets.not_found": "Файл не найден в resourcepacks",
+  "text.autoconfig.levelz.option.useIndependentExp": "Собственная система опыта LevelZ",
+  "text.levelz.gui.level_up.tooltip": "ЛКМ: 1\nПКМ: 5\nСКМ: 10"
 }

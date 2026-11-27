@@ -3,6 +3,7 @@ package net.levelz.mixin.player;
 import com.mojang.authlib.GameProfile;
 import net.levelz.access.LevelManagerAccess;
 import net.levelz.access.ServerPlayerSyncAccess;
+import net.levelz.init.ConfigInit;
 import net.levelz.init.CriteriaInit;
 import net.levelz.level.LevelManager;
 import net.levelz.util.PacketHelper;
@@ -64,25 +65,66 @@ public abstract class ServerPlayerEntityMixin extends Player implements ServerPl
 
     @Override
     public void addLevelExperience(int experience) {
+        ServerPlayer serverPlayerEntity = (ServerPlayer) (Object) this;
+        if (!ConfigInit.CONFIG.useIndependentExp) {
+            // Vanilla XP mode: LevelZ tracks the player's normal experience instead of spawning its own orbs.
+            serverPlayerEntity.giveExperiencePoints(experience);
+            this.syncedLevelExperience = -1;
+            return;
+        }
         if (!levelManager.isMaxLevel()) {
-            ServerPlayer serverPlayerEntity = (ServerPlayer) (Object) this;
             levelManager.setLevelProgress(levelManager.getLevelProgress() + Math.max((float) experience / Math.max(levelManager.getNextLevelExperience(), 1), 0));
             levelManager.setTotalLevelExperience(Mth.clamp(levelManager.getTotalLevelExperience() + experience, 0, Integer.MAX_VALUE));
 
-            while (levelManager.getLevelProgress() >= 1.0F && !levelManager.isMaxLevel()) {
-                levelManager.setLevelProgress((levelManager.getLevelProgress() - 1.0F) * (float) levelManager.getNextLevelExperience());
-                levelManager.addExperienceLevels(1);
-                int nextLevelExperience = levelManager.getNextLevelExperience();
-                levelManager.setLevelProgress(nextLevelExperience > 0 ? levelManager.getLevelProgress() / nextLevelExperience : 0.0F);
+            levelUp(Integer.MAX_VALUE, true);
+        }
+        this.syncedLevelExperience = -1;
+    }
 
-                PacketHelper.updateLevels(serverPlayerEntity);
-                CriteriaInit.LEVEL_UP.trigger(serverPlayerEntity);
-                serverPlayerEntity.getServer().getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, serverPlayerEntity));
-                serverPlayerEntity.getScoreboard().forAllObjectives(CriteriaInit.LEVELZ, serverPlayerEntity, ScoreAccess::increment);
-                if (levelManager.getOverallLevel() > 0) {
-                    serverPlayerEntity.level().playSound(null, serverPlayerEntity.getX(), serverPlayerEntity.getY(), serverPlayerEntity.getZ(), SoundEvents.PLAYER_LEVELUP, serverPlayerEntity.getSoundSource(), 1.0F, 1.0F);
+    @Override
+    public void levelUp(int levels, boolean deductExperience) {
+        ServerPlayer serverPlayerEntity = (ServerPlayer) (Object) this;
+        if (levels <= 0) {
+            levels = Integer.MAX_VALUE;
+        }
+        boolean leveledUp = false;
+        for (int i = 0; i < levels; i++) {
+            if (levelManager.isMaxLevel()) {
+                break;
+            }
+            int nextLevelExperience = levelManager.getNextLevelExperience();
+            if (nextLevelExperience <= 0) {
+                break;
+            }
+            if (deductExperience) {
+                if (ConfigInit.CONFIG.useIndependentExp) {
+                    if (levelManager.getLevelProgress() < 1.0F) {
+                        break;
+                    }
+                    levelManager.setLevelProgress((levelManager.getLevelProgress() - 1.0F) * nextLevelExperience);
+                } else {
+                    if (levelManager.getNonIndependentExperience() < nextLevelExperience) {
+                        break;
+                    }
+                    serverPlayerEntity.giveExperiencePoints(-nextLevelExperience);
                 }
             }
+            levelManager.addExperienceLevels(1);
+            if (ConfigInit.CONFIG.useIndependentExp) {
+                int newNextLevelExperience = levelManager.getNextLevelExperience();
+                levelManager.setLevelProgress(newNextLevelExperience > 0 ? levelManager.getLevelProgress() / newNextLevelExperience : 0.0F);
+            }
+
+            leveledUp = true;
+            CriteriaInit.LEVEL_UP.trigger(serverPlayerEntity);
+            serverPlayerEntity.getServer().getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, serverPlayerEntity));
+            serverPlayerEntity.getScoreboard().forAllObjectives(CriteriaInit.LEVELZ, serverPlayerEntity, ScoreAccess::increment);
+            if (levelManager.getOverallLevel() > 0) {
+                serverPlayerEntity.level().playSound(null, serverPlayerEntity.getX(), serverPlayerEntity.getY(), serverPlayerEntity.getZ(), SoundEvents.PLAYER_LEVELUP, serverPlayerEntity.getSoundSource(), 1.0F, 1.0F);
+            }
+        }
+        if (leveledUp) {
+            PacketHelper.updateLevels(serverPlayerEntity);
         }
         this.syncedLevelExperience = -1;
     }

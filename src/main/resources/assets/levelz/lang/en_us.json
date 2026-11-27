@@ -9,5 +9,7 @@
   "levelz.port.assets.recheck": "Check again",
   "levelz.port.assets.continue": "Continue without assets",
   "levelz.port.assets.dont_show": "Don't show again",
-  "levelz.port.assets.not_found": "File not found in resourcepacks"
+  "levelz.port.assets.not_found": "File not found in resourcepacks",
+  "text.autoconfig.levelz.option.useIndependentExp": "Use Independent XP",
+  "text.levelz.gui.level_up.tooltip": "Left click: 1\nRight click: 5\nMiddle click: 10"
 }

@@ -1,6 +1,7 @@
 package net.levelz.network;
 
 import net.levelz.access.LevelManagerAccess;
+import net.levelz.access.ServerPlayerSyncAccess;
 import net.levelz.editor.RestrictionEditor;
 import net.levelz.init.ConfigInit;
 import net.levelz.init.CriteriaInit;
@@ -53,6 +54,7 @@ public class LevelServerPacket {
                 new DirectionalPayloadHandler<>((payload, context) -> LevelClientPacket.onStat(payload, context), LevelServerPacket::handleStat));
 
         registrar.playToServer(AttributeSyncPacket.PACKET_ID, AttributeSyncPacket.PACKET_CODEC, LevelServerPacket::handleAttributeSync);
+        registrar.playToServer(LevelUpPacket.PACKET_ID, LevelUpPacket.PACKET_CODEC, LevelServerPacket::handleLevelUp);
         registrar.playToServer(EditorRequestPacket.PACKET_ID, EditorRequestPacket.PACKET_CODEC, (payload, context) -> {
             ServerPlayer player = (ServerPlayer) context.player();
             context.enqueueWork(() -> RestrictionEditor.sendEditorData(player, false));
@@ -114,6 +116,19 @@ public class LevelServerPacket {
                 PacketHelper.updateLevels(player);
 
                 PacketDistributor.sendToPlayer(player, new StatPacket(id, levelManager.getSkillLevel(id)));
+            }
+        });
+    }
+
+    private static void handleLevelUp(LevelUpPacket payload, IPayloadContext context) {
+        ServerPlayer player = (ServerPlayer) context.player();
+        int levels = Math.min(payload.levels(), 10);
+        if (levels <= 0) {
+            return;
+        }
+        context.enqueueWork(() -> {
+            if (!ConfigInit.CONFIG.useIndependentExp) {
+                ((ServerPlayerSyncAccess) player).levelUp(levels, true);
             }
         });
     }

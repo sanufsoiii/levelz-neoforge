@@ -130,6 +130,10 @@ public class LevelzConfig implements ConfigData, ConfigSync {
 
     // Experience settings
     @ConfigEntry.Category("experience_settings")
+    @ConfigEntry.Gui.RequiresRestart
+    @Comment("Use the independent LevelZ XP system; disable to level up with vanilla XP")
+    public boolean useIndependentExp = true;
+    @ConfigEntry.Category("experience_settings")
     @Comment("XP equation: lvl^exponent * multiplicator + base")
     public float xpCostMultiplicator = 0.1F;
     @ConfigEntry.Category("experience_settings")

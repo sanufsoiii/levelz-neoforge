@@ -2,6 +2,7 @@ package net.levelz.item;
 
 import net.levelz.access.LevelManagerAccess;
 import net.levelz.access.ServerPlayerSyncAccess;
+import net.levelz.init.ConfigInit;
 import net.levelz.level.LevelManager;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -25,8 +26,13 @@ public class RareCandyItem extends Item {
                 stack.shrink(1);
             }
             LevelManager levelManager = ((LevelManagerAccess) user).getLevelManager();
-            ((ServerPlayerSyncAccess) user)
-                    .addLevelExperience(levelManager.getNextLevelExperience() - ((int) (levelManager.getLevelProgress() * levelManager.getNextLevelExperience())));
+            if (ConfigInit.CONFIG.useIndependentExp) {
+                ((ServerPlayerSyncAccess) user)
+                        .addLevelExperience(levelManager.getNextLevelExperience() - ((int) (levelManager.getLevelProgress() * levelManager.getNextLevelExperience())));
+            } else {
+                // Vanilla XP mode has no progress bar to fill: the candy grants one LevelZ level directly.
+                ((ServerPlayerSyncAccess) user).levelUp(1, false);
+            }
         }
         return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
     }

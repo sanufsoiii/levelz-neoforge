@@ -114,16 +114,25 @@ public class CommandInit {
                 if (reference == 0) {
                     ((ServerPlayerSyncAccess) serverPlayerEntity).addLevelExperience(i);
                 } else if (reference == 1) {
-                    int currentXP = (int) (levelManager.getLevelProgress() * levelManager.getNextLevelExperience());
-                    float oldProgress = levelManager.getLevelProgress();
-                    levelManager.setLevelProgress(currentXP - i > 0 ? (float) (currentXP - i) / (float) levelManager.getNextLevelExperience() : 0.0F);
-                    levelManager.setTotalLevelExperience(currentXP - i > 0 ? levelManager.getTotalLevelExperience() - i
-                            : levelManager.getTotalLevelExperience() - (int) (oldProgress * levelManager.getNextLevelExperience()));
+                    if (ConfigInit.CONFIG.useIndependentExp) {
+                        int currentXP = (int) (levelManager.getLevelProgress() * levelManager.getNextLevelExperience());
+                        float oldProgress = levelManager.getLevelProgress();
+                        levelManager.setLevelProgress(currentXP - i > 0 ? (float) (currentXP - i) / (float) levelManager.getNextLevelExperience() : 0.0F);
+                        levelManager.setTotalLevelExperience(currentXP - i > 0 ? levelManager.getTotalLevelExperience() - i
+                                : levelManager.getTotalLevelExperience() - (int) (oldProgress * levelManager.getNextLevelExperience()));
+                    } else {
+                        serverPlayerEntity.giveExperiencePoints(-Math.min(Math.max(i, 0), serverPlayerEntity.totalExperience));
+                    }
                 } else if (reference == 2) {
-                    float oldProgress = levelManager.getLevelProgress();
-                    levelManager.setLevelProgress(i >= levelManager.getNextLevelExperience() ? 1.0F : (float) i / levelManager.getNextLevelExperience());
-                    levelManager.setTotalLevelExperience((int) (levelManager.getTotalLevelExperience() - oldProgress * levelManager.getNextLevelExperience()
-                            + levelManager.getLevelProgress() * levelManager.getNextLevelExperience()));
+                    if (ConfigInit.CONFIG.useIndependentExp) {
+                        float oldProgress = levelManager.getLevelProgress();
+                        levelManager.setLevelProgress(i >= levelManager.getNextLevelExperience() ? 1.0F : (float) i / levelManager.getNextLevelExperience());
+                        levelManager.setTotalLevelExperience((int) (levelManager.getTotalLevelExperience() - oldProgress * levelManager.getNextLevelExperience()
+                                + levelManager.getLevelProgress() * levelManager.getNextLevelExperience()));
+                    } else {
+                        serverPlayerEntity.giveExperiencePoints(-serverPlayerEntity.totalExperience);
+                        serverPlayerEntity.giveExperiencePoints(Math.max(i, 0));
+                    }
                 } else if (reference == 3) {
                     source.sendSuccess(() -> Component.translatable("commands.level.printProgress", serverPlayerEntity.getDisplayName(),
                             (int) (levelManager.getLevelProgress() * levelManager.getNextLevelExperience()), levelManager.getNextLevelExperience()), true);

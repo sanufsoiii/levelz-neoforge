@@ -12,6 +12,7 @@ import net.levelz.level.Skill;
 import net.levelz.level.SkillAttribute;
 import net.levelz.mixin.player.PlayerEntityAccessor;
 import net.levelz.network.packet.AttributeSyncPacket;
+import net.levelz.network.packet.LevelUpPacket;
 import net.levelz.network.packet.StatPacket;
 import net.libz.api.Tab;
 import net.libz.util.DrawTabHelper;
@@ -54,6 +55,7 @@ public class LevelScreen extends Screen implements Tab {
     private int attributeRow = 0;
 
     private final WidgetButtonPage[] levelButtons = new WidgetButtonPage[12];
+    private WidgetButtonPage levelUpButton;
     private int skillRow = 0;
     private final List<Integer> skillIds = new ArrayList<>();
 
@@ -110,6 +112,19 @@ public class LevelScreen extends Screen implements Tab {
                     PacketDistributor.sendToServer(new StatPacket(this.skillIds.get(skillIndex), 1));
                 }
             }));
+        }
+
+        if (!ConfigInit.CONFIG.useIndependentExp) {
+            this.levelUpButton = this.addRenderableWidget(new WidgetButtonPage(this.x + 178, this.y + 61, 13, 13, 33, 42, true, true, Component.translatable("text.levelz.gui.level_up"), button -> {
+                int level = 1;
+                if (((WidgetButtonPage) button).wasRightButtonClicked()) {
+                    level = 5;
+                } else if (((WidgetButtonPage) button).wasMiddleButtonClicked()) {
+                    level = 10;
+                }
+                PacketDistributor.sendToServer(new LevelUpPacket(level));
+            }));
+            this.levelUpButton.addTooltip(Component.translatable("text.levelz.gui.level_up.tooltip"));
         }
         updateLevelButtons();
     }
@@ -170,7 +185,7 @@ public class LevelScreen extends Screen implements Tab {
 
             int nextLevelExperience = this.levelManager.getNextLevelExperience();
             float levelProgress = this.levelManager.getLevelProgress();
-            long experience = (int) (nextLevelExperience * levelProgress);
+            long experience = ConfigInit.CONFIG.useIndependentExp ? (int) (nextLevelExperience * levelProgress) : this.levelManager.getNonIndependentExperience();
 
             context.blit(ICON_TEXTURE, this.x + 62, this.y + 21, 0, 105, (int) (130.0f * levelProgress), 5);
             // current xp label
@@ -254,6 +269,7 @@ public class LevelScreen extends Screen implements Tab {
     @Override
     public void tick() {
         super.tick();
+        updateLevelUpButton();
         if (this.clientPlayerEntity != null && this.turnClientPlayer) {
             double mouseX = this.minecraft.mouseHandler.xpos() * (double) this.minecraft.getWindow().getGuiScaledWidth() / (double) this.minecraft.getWindow().getScreenWidth();
             double mouseY = this.minecraft.mouseHandler.ypos() * (double) this.minecraft.getWindow().getGuiScaledHeight() / (double) this.minecraft.getWindow().getScreenHeight();
@@ -425,6 +441,13 @@ public class LevelScreen extends Screen implements Tab {
                     this.levelButtons[i].active = true;
                 }
             }
+        }
+        updateLevelUpButton();
+    }
+
+    private void updateLevelUpButton() {
+        if (this.levelUpButton != null) {
+            this.levelUpButton.active = !this.levelManager.isMaxLevel() && this.levelManager.getLevelProgress() >= 1.0F;
         }
     }
 

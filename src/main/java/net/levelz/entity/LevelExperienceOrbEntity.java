@@ -120,6 +120,9 @@ public class LevelExperienceOrbEntity extends Entity {
     }
 
     public static void spawn(ServerLevel world, Vec3 pos, int amount) {
+        if (!ConfigInit.CONFIG.useIndependentExp) {
+            return;
+        }
         while (amount > 0) {
             int i = LevelExperienceOrbEntity.roundToOrbSize(amount);
             amount -= i;

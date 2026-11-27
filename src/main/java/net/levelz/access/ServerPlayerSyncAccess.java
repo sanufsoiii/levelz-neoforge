@@ -4,4 +4,6 @@ public interface ServerPlayerSyncAccess {
 
     void addLevelExperience(int experience);
 
+    void levelUp(int levels, boolean deductExperience);
+
 }

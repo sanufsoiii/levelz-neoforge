@@ -138,10 +138,14 @@ public class LevelManager {
     }
 
     public void setLevelProgress(float levelProgress) {
-        this.levelProgress = levelProgress;
+        this.levelProgress = ConfigInit.CONFIG.useIndependentExp ? levelProgress : 0.0F;
     }
 
     public float getLevelProgress() {
+        if (!ConfigInit.CONFIG.useIndependentExp) {
+            int nextLevelExperience = this.getNextLevelExperience();
+            return nextLevelExperience > 0 ? Math.min((float) getNonIndependentExperience() / nextLevelExperience, 1.0F) : 1.0F;
+        }
         return levelProgress;
     }
 
@@ -196,6 +200,31 @@ public class LevelManager {
         } else {
             return experienceCost;
         }
+    }
+
+    private int lastExperienceLevel = -1;
+    private float lastExperienceProgress = -1;
+    private long lastExperience = -1;
+
+    public long getNonIndependentExperience() {
+        int level = playerEntity.experienceLevel;
+        float experienceProgress = playerEntity.experienceProgress;
+        if (level == lastExperienceLevel && experienceProgress == lastExperienceProgress) {
+            return lastExperience;
+        }
+        long experience = 0;
+        for (int i = 0; i < level; i++) {
+            if (i >= 30) {
+                experience += 112 + (i - 30) * 9L;
+            } else {
+                experience += i >= 15 ? 37 + (i - 15) * 5L : 7 + i * 2L;
+            }
+        }
+        experience += (long) (playerEntity.getXpNeededForNextLevel() * experienceProgress);
+        lastExperienceLevel = level;
+        lastExperienceProgress = experienceProgress;
+        lastExperience = experience;
+        return experience;
     }
 
     // block

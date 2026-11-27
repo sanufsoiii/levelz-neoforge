@@ -151,7 +151,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements LevelMan
 
     @Override
     protected void dropExperience(@Nullable Entity attacker) {
-        if (this.playerEntity.level() instanceof ServerLevel serverWorld && this.shouldDropExperience() && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && ConfigInit.CONFIG.resetCurrentXp) {
+        if (this.playerEntity.level() instanceof ServerLevel serverWorld && this.shouldDropExperience() && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && ConfigInit.CONFIG.resetCurrentXp && ConfigInit.CONFIG.useIndependentExp) {
             LevelExperienceOrbEntity.spawn(serverWorld, this.position(), (int) (this.levelManager.getLevelProgress() * this.levelManager.getNextLevelExperience() * Mth.clamp(ConfigInit.CONFIG.currentXpLossPercentage, 0.0F, 100.0F) / 100.0F));
         }
         super.dropExperience(attacker);
