@@ -55,6 +55,6 @@ repository instead: https://github.com/sanufsoiii/levelz-neoforge/issues
 
 - LevelZ was created by **Globox_Z**: https://github.com/Globox1997/LevelZ. All gameplay design, art and names belong to them.
 - This port is not affiliated with or endorsed by the original author.
-- Code: **GPL-3.0-only**, same as the original code (see `LICENSE`). The port stays open source for that reason.
+- Code: **GPL-3.0-only**, same as the original code (see `LICENSE` and `NOTICE_MODIFICATIONS.txt`). Modified 2026-11 to 2026-12 by **sanufsoiii** from LevelZ 2.0.13 by Globox_Z. The port stays open source for that reason.
 - Folder `_excluded/` keeps original Fabric-only code (ModMenu, Inmis backpack, Trinkets/Cosmetic Armor/Easy Anvils/
   Easy Magic/Alloygery integrations, Placeholder API) for reference; it is not compiled.
