@@ -87,7 +87,6 @@ public abstract class ServerPlayerEntityMixin extends Player implements ServerPl
         if (levels <= 0) {
             levels = Integer.MAX_VALUE;
         }
-        boolean leveledUp = false;
         for (int i = 0; i < levels; i++) {
             if (levelManager.isMaxLevel()) {
                 break;
@@ -115,16 +114,13 @@ public abstract class ServerPlayerEntityMixin extends Player implements ServerPl
                 levelManager.setLevelProgress(newNextLevelExperience > 0 ? levelManager.getLevelProgress() / newNextLevelExperience : 0.0F);
             }
 
-            leveledUp = true;
+            PacketHelper.updateLevels(serverPlayerEntity);
             CriteriaInit.LEVEL_UP.trigger(serverPlayerEntity);
             serverPlayerEntity.getServer().getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, serverPlayerEntity));
             serverPlayerEntity.getScoreboard().forAllObjectives(CriteriaInit.LEVELZ, serverPlayerEntity, ScoreAccess::increment);
             if (levelManager.getOverallLevel() > 0) {
                 serverPlayerEntity.level().playSound(null, serverPlayerEntity.getX(), serverPlayerEntity.getY(), serverPlayerEntity.getZ(), SoundEvents.PLAYER_LEVELUP, serverPlayerEntity.getSoundSource(), 1.0F, 1.0F);
             }
-        }
-        if (leveledUp) {
-            PacketHelper.updateLevels(serverPlayerEntity);
         }
         this.syncedLevelExperience = -1;
     }
